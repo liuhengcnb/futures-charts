@@ -371,7 +371,10 @@ function drawKlineChart(data) {
                      if(!params||!params.length)return'';
                      const k=params.find(p=>p.seriesName==='K线');
                      if(!k||!Array.isArray(k.value))return'';
-                     const[o,c,l,h]=k.value;
+                     // ECharts 5.4.3 的 axis tooltip 中，candlestick 的 value 是
+                     // [类目索引, 开盘, 收盘, 最低, 最高]，不能直接取前 4 个。
+                     const kv=k.value;
+                     const[o,c,l,h]=kv.length>=5?kv.slice(-4):kv.slice(0,4);
                      // 涨跌幅用前一日收盘价计算（prevClose = 上一根K线的收盘值）
                      const di=k.dataIndex;
                      const prevC = di>0 ? data.ohlc[di-1][1] : o;
